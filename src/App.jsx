@@ -15,6 +15,7 @@ import SizesPage from './pages/SizesPage';
 import RentalsPage from './pages/RentalsPage';
 import TransactionsPage from './pages/TransactionsPage';
 import RevenuePage from './pages/RevenuePage';
+import DisputesPage from './pages/DisputesPage';
 
 function ProtectedRoute({ children }) {
   const { isAdmin, loading } = useAuth();
@@ -46,6 +47,7 @@ export default function App() {
               <Route path="sizes" element={<SizesPage />} />
               <Route path="rentals" element={<RentalsPage />} />
               <Route path="transactions" element={<TransactionsPage />} />
+              <Route path="disputes" element={<DisputesPage />} />
               <Route path="revenue" element={<RevenuePage />} />
             </Route>
           </Routes>

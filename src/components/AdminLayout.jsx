@@ -6,7 +6,7 @@ import {
 } from '@mui/material';
 import {
   Dashboard, People, Inventory2, Category, Palette, Straighten,
-  LocalOffer, Gavel, Receipt, TrendingUp, Logout, Menu as MenuIcon,
+  LocalOffer, Gavel, ReportProblem, Receipt, TrendingUp, Logout, Menu as MenuIcon,
 } from '@mui/icons-material';
 import { useAuth } from '../context/AuthContext';
 
@@ -23,6 +23,7 @@ const navItems = [
   { label: 'Sizes', icon: <Straighten />, path: '/sizes' },
   { divider: true, label: 'Operations' },
   { label: 'Rentals', icon: <Gavel />, path: '/rentals' },
+  { label: 'Disputes', icon: <ReportProblem />, path: '/disputes' },
   { label: 'Transactions', icon: <Receipt />, path: '/transactions' },
   { label: 'Revenue', icon: <TrendingUp />, path: '/revenue' },
 ];
