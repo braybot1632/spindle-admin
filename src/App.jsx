@@ -16,6 +16,7 @@ import RentalsPage from './pages/RentalsPage';
 import TransactionsPage from './pages/TransactionsPage';
 import RevenuePage from './pages/RevenuePage';
 import DisputesPage from './pages/DisputesPage';
+import CredentialGuard from './components/CredentialGuard';
 
 function ProtectedRoute({ children }) {
   const { isAdmin, loading } = useAuth();
@@ -51,6 +52,7 @@ export default function App() {
               <Route path="revenue" element={<RevenuePage />} />
             </Route>
           </Routes>
+          <CredentialGuard />
         </AuthProvider>
       </BrowserRouter>
     </ThemeProvider>

@@ -16,13 +16,19 @@ client.interceptors.request.use((config) => {
   return config;
 });
 
-// Handle 401 — redirect to login
+// Handle 401 and 503 missing credentials
 client.interceptors.response.use(
   (res) => res,
   (err) => {
     if (err.response?.status === 401) {
       localStorage.removeItem('admin_token');
       window.location.href = '/login';
+    }
+    // Credential guardrail — emit event for UI to display friendly dialog
+    if (err.response?.status === 503 && err.response?.data?.error === 'missing_credentials') {
+      window.dispatchEvent(new CustomEvent('missing-credentials', {
+        detail: { missing: err.response.data.missing, message: err.response.data.message }
+      }));
     }
     return Promise.reject(err);
   },
