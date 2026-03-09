@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { Box, Typography, Chip } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
 import { fetchTransactions } from '../api/admin';
+import PageHeader from '../components/PageHeader';
 
 export default function TransactionsPage() {
   const [rows, setRows] = useState([]);
@@ -36,8 +37,9 @@ export default function TransactionsPage() {
 
   return (
     <Box>
-      <Typography variant="h4" sx={{ mb: 3 }}>Transactions</Typography>
-      <Box sx={{ height: 640, bgcolor: 'background.paper', borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
+      <PageHeader title="Transactions" subtitle="View payment history and transaction records" />
+
+      <Box sx={{ height: 640, bgcolor: 'background.paper', borderRadius: 3, border: '1px solid', borderColor: 'divider', overflow: 'hidden' }}>
         <DataGrid
           rows={rows} columns={columns} loading={loading}
           paginationModel={paginationModel} onPaginationModelChange={setPaginationModel}

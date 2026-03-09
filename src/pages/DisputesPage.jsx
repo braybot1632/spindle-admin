@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { Box, Typography, Chip, Button, Dialog, DialogTitle, DialogContent, DialogActions, TextField, MenuItem } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
 import { fetchDisputes, resolveDispute } from '../api/admin';
+import PageHeader from '../components/PageHeader';
 
 const statusColor = { open: 'warning', resolved: 'success', escalated: 'error' };
 const resolutions = ['refund_buyer', 'side_with_seller', 'partial_refund', 'dismiss'];
@@ -58,8 +59,9 @@ export default function DisputesPage() {
 
   return (
     <Box>
-      <Typography variant="h4" sx={{ mb: 3 }}>Disputes</Typography>
-      <Box sx={{ height: 640, bgcolor: 'background.paper', borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
+      <PageHeader title="Disputes" subtitle="Review and resolve rental disputes" />
+
+      <Box sx={{ height: 640, bgcolor: 'background.paper', borderRadius: 3, border: '1px solid', borderColor: 'divider', overflow: 'hidden' }}>
         <DataGrid
           rows={rows} columns={columns} loading={loading}
           paginationModel={paginationModel} onPaginationModelChange={setPaginationModel}

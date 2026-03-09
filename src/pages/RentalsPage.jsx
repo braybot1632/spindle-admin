@@ -1,11 +1,12 @@
 import { useState, useEffect, useCallback } from 'react';
 import {
-  Box, Typography, TextField, InputAdornment, Chip, IconButton,
+  Box, Typography, Chip, IconButton, Grid,
   Dialog, DialogTitle, DialogContent, DialogActions, Button,
 } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
-import { Search, Visibility } from '@mui/icons-material';
+import { Visibility } from '@mui/icons-material';
 import { fetchRentals, fetchRental } from '../api/admin';
+import PageHeader from '../components/PageHeader';
 
 const statusColors = {
   active: 'info', completed: 'success', cancelled: 'default', disputed: 'error', pending: 'warning',
@@ -57,9 +58,9 @@ export default function RentalsPage() {
 
   return (
     <Box>
-      <Typography variant="h4" sx={{ mb: 3 }}>Rentals</Typography>
+      <PageHeader title="Rentals" subtitle="Track and manage rental transactions" />
 
-      <Box sx={{ height: 640, bgcolor: 'background.paper', borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
+      <Box sx={{ height: 640, bgcolor: 'background.paper', borderRadius: 3, border: '1px solid', borderColor: 'divider', overflow: 'hidden' }}>
         <DataGrid
           rows={rows} columns={columns} loading={loading}
           paginationModel={paginationModel} onPaginationModelChange={setPaginationModel}
@@ -74,16 +75,23 @@ export default function RentalsPage() {
         <DialogTitle>Rental #{detail?.id}</DialogTitle>
         <DialogContent dividers>
           {detail && (
-            <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
-              <Typography><strong>Product:</strong> {detail.product?.title}</Typography>
-              <Typography><strong>Status:</strong> {detail.status?.name || detail.status}</Typography>
-              <Typography><strong>Renter:</strong> {detail.renter?.name}</Typography>
-              <Typography><strong>Owner:</strong> {detail.owner?.name}</Typography>
-              <Typography><strong>Dates:</strong> {detail.start_date} — {detail.end_date}</Typography>
-              <Typography><strong>Total:</strong> ${detail.total_price}</Typography>
-              <Typography><strong>Platform Fee:</strong> ${detail.platform_fee || '—'}</Typography>
-              <Typography><strong>Disputed:</strong> {detail.is_disputed ? 'Yes' : 'No'}</Typography>
-            </Box>
+            <Grid container spacing={2} sx={{ pt: 0.5 }}>
+              {[
+                ['Product', detail.product?.title],
+                ['Status', detail.status?.name || detail.status],
+                ['Renter', detail.renter?.name],
+                ['Owner', detail.owner?.name],
+                ['Dates', `${detail.start_date} — ${detail.end_date}`],
+                ['Total', `$${detail.total_price}`],
+                ['Platform Fee', `$${detail.platform_fee || '—'}`],
+                ['Disputed', detail.is_disputed ? 'Yes' : 'No'],
+              ].map(([label, value]) => (
+                <Grid item xs={6} key={label}>
+                  <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600, textTransform: 'uppercase', fontSize: 10.5, letterSpacing: '0.05em' }}>{label}</Typography>
+                  <Typography variant="body2" sx={{ fontWeight: 500, mt: 0.25 }}>{value || '—'}</Typography>
+                </Grid>
+              ))}
+            </Grid>
           )}
         </DialogContent>
         <DialogActions><Button onClick={() => setDetailOpen(false)}>Close</Button></DialogActions>

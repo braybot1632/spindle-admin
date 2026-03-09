@@ -6,6 +6,7 @@ export default function ColorsPage() {
   return (
     <CrudPage
       title="Colors"
+      subtitle="Define available color options for products"
       fetchFn={fetchColors}
       createFn={createColor}
       updateFn={updateColor}
