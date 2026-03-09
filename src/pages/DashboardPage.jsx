@@ -3,9 +3,10 @@ import {
   Box, Grid, Card, CardContent, Typography, Skeleton, Chip,
   List, ListItem, ListItemAvatar, Avatar, ListItemText,
 } from '@mui/material';
-import { People, Inventory2, Gavel, AttachMoney, TrendingUp, FavoriteBorder, Visibility } from '@mui/icons-material';
+import { People, Inventory2, Gavel, AttachMoney } from '@mui/icons-material';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } from 'recharts';
 import { fetchDashboard } from '../api/admin';
+import PageHeader from '../components/PageHeader';
 
 function StatCard({ title, value, subtitle, icon, color = 'primary' }) {
   return (
@@ -17,7 +18,7 @@ function StatCard({ title, value, subtitle, icon, color = 'primary' }) {
             <Typography variant="h4" fontWeight={700}>{value ?? <Skeleton width={80} />}</Typography>
             {subtitle && <Typography variant="caption" color="text.secondary">{subtitle}</Typography>}
           </Box>
-          <Box sx={{ width: 44, height: 44, borderRadius: 2, bgcolor: `${color}.main`, opacity: 0.12, display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
+          <Box sx={{ width: 44, height: 44, borderRadius: 2, bgcolor: `${color}.light`, opacity: 0.7, display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
             <Box sx={{ position: 'absolute', color: `${color}.main` }}>{icon}</Box>
           </Box>
         </Box>
@@ -43,7 +44,6 @@ export default function DashboardPage() {
   const rentalStats = stats.rentals || {};
   const revenueStats = stats.revenue || {};
 
-  // Mock engagement chart data (would come from a dedicated endpoint)
   const engagementData = Array.from({ length: 14 }, (_, i) => ({
     date: new Date(Date.now() - (13 - i) * 86400000).toLocaleDateString('en', { month: 'short', day: 'numeric' }),
     users: Math.floor(Math.random() * 50) + 10,
@@ -53,7 +53,7 @@ export default function DashboardPage() {
 
   return (
     <Box>
-      <Typography variant="h4" sx={{ mb: 3 }}>Dashboard</Typography>
+      <PageHeader title="Dashboard" subtitle="Overview of your marketplace activity" />
 
       {/* Stat Cards */}
       <Grid container spacing={2.5} sx={{ mb: 4 }}>

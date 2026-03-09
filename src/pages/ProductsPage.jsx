@@ -6,6 +6,8 @@ import {
 import { DataGrid } from '@mui/x-data-grid';
 import { Search, Flag, CheckCircle, Delete } from '@mui/icons-material';
 import { fetchProducts, flagProduct, approveProduct, removeProduct } from '../api/admin';
+import PageHeader from '../components/PageHeader';
+import { useNotification } from '../components/NotificationProvider';
 
 export default function ProductsPage() {
   const [rows, setRows] = useState([]);
@@ -15,6 +17,7 @@ export default function ProductsPage() {
   const [rowCount, setRowCount] = useState(0);
   const [flagDialog, setFlagDialog] = useState({ open: false, id: null });
   const [flagReason, setFlagReason] = useState('');
+  const { notify } = useNotification();
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -37,21 +40,36 @@ export default function ProductsPage() {
 
   const handleFlag = async () => {
     if (!flagReason.trim()) return;
-    await flagProduct(flagDialog.id, flagReason);
-    setFlagDialog({ open: false, id: null });
-    setFlagReason('');
-    load();
+    try {
+      await flagProduct(flagDialog.id, flagReason);
+      notify('Product flagged successfully');
+      setFlagDialog({ open: false, id: null });
+      setFlagReason('');
+      load();
+    } catch (e) {
+      notify('Failed to flag product', 'error');
+    }
   };
 
   const handleApprove = async (id) => {
-    await approveProduct(id);
-    load();
+    try {
+      await approveProduct(id);
+      notify('Product approved successfully');
+      load();
+    } catch (e) {
+      notify('Failed to approve product', 'error');
+    }
   };
 
   const handleRemove = async (id) => {
     if (!confirm('Remove this product?')) return;
-    await removeProduct(id);
-    load();
+    try {
+      await removeProduct(id);
+      notify('Product removed successfully');
+      load();
+    } catch (e) {
+      notify('Failed to remove product', 'error');
+    }
   };
 
   const columns = [
@@ -95,15 +113,18 @@ export default function ProductsPage() {
 
   return (
     <Box>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-        <Typography variant="h4">Products</Typography>
-        <TextField
-          size="small" placeholder="Search products..."
-          value={search} onChange={(e) => setSearch(e.target.value)}
-          InputProps={{ startAdornment: <InputAdornment position="start"><Search fontSize="small" /></InputAdornment> }}
-          sx={{ width: 300 }}
-        />
-      </Box>
+      <PageHeader
+        title="Products"
+        subtitle="Manage product listings across the marketplace"
+        action={
+          <TextField
+            size="small" placeholder="Search products..."
+            value={search} onChange={(e) => setSearch(e.target.value)}
+            InputProps={{ startAdornment: <InputAdornment position="start"><Search fontSize="small" /></InputAdornment> }}
+            sx={{ width: 300 }}
+          />
+        }
+      />
 
       <Box sx={{ height: 640, bgcolor: 'background.paper', borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
         <DataGrid

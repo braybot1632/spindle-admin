@@ -5,17 +5,11 @@ import {
 } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
 import { Add, Edit, Delete } from '@mui/icons-material';
+import PageHeader from './PageHeader';
+import { useNotification } from './NotificationProvider';
 
 /**
  * Reusable CRUD page for simple entities (categories, brands, colors, etc.)
- * Props:
- *   title: string
- *   fetchFn: () => Promise  — returns { data: { data: [] } }
- *   createFn: (data) => Promise
- *   updateFn: (id, data) => Promise
- *   deleteFn: (id) => Promise
- *   columns: DataGrid column defs (without actions)
- *   fields: [{ name, label, type? }] — form fields for create/edit dialog
  */
 export default function CrudPage({ title, fetchFn, createFn, updateFn, deleteFn, columns: extraColumns = [], fields = [] }) {
   const [rows, setRows] = useState([]);
@@ -23,6 +17,7 @@ export default function CrudPage({ title, fetchFn, createFn, updateFn, deleteFn,
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState({});
+  const { notify } = useNotification();
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -54,14 +49,16 @@ export default function CrudPage({ title, fetchFn, createFn, updateFn, deleteFn,
     try {
       if (editing) {
         await updateFn(editing.id, form);
+        notify(`${title.slice(0, -1)} updated successfully`);
       } else {
         await createFn(form);
+        notify(`${title.slice(0, -1)} created successfully`);
       }
       setDialogOpen(false);
       load();
     } catch (e) {
       console.error(e);
-      alert(e.response?.data?.message || 'Failed to save');
+      notify(e.response?.data?.message || 'Failed to save', 'error');
     }
   };
 
@@ -69,9 +66,10 @@ export default function CrudPage({ title, fetchFn, createFn, updateFn, deleteFn,
     if (!confirm(`Delete this ${title.toLowerCase().slice(0, -1)}?`)) return;
     try {
       await deleteFn(id);
+      notify(`${title.slice(0, -1)} deleted successfully`);
       load();
     } catch (e) {
-      alert(e.response?.data?.message || 'Failed to delete');
+      notify(e.response?.data?.message || 'Failed to delete', 'error');
     }
   };
 
@@ -91,12 +89,15 @@ export default function CrudPage({ title, fetchFn, createFn, updateFn, deleteFn,
 
   return (
     <Box>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-        <Typography variant="h4">{title}</Typography>
-        <Button variant="contained" startIcon={<Add />} onClick={openCreate}>
-          Add {title.slice(0, -1)}
-        </Button>
-      </Box>
+      <PageHeader
+        title={title}
+        subtitle={`Manage ${title.toLowerCase()} for the marketplace`}
+        action={
+          <Button variant="contained" startIcon={<Add />} onClick={openCreate}>
+            Add {title.slice(0, -1)}
+          </Button>
+        }
+      />
 
       <Box sx={{ height: 540, bgcolor: 'background.paper', borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
         <DataGrid

@@ -3,6 +3,7 @@ import { ThemeProvider } from '@mui/material/styles';
 import { CssBaseline, CircularProgress, Box } from '@mui/material';
 import theme from './theme/theme';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import NotificationProvider from './components/NotificationProvider';
 import AdminLayout from './components/AdminLayout';
 import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
@@ -36,23 +37,25 @@ export default function App() {
       <CssBaseline />
       <BrowserRouter>
         <AuthProvider>
-          <Routes>
-            <Route path="/login" element={<PublicRoute><LoginPage /></PublicRoute>} />
-            <Route element={<ProtectedRoute><AdminLayout /></ProtectedRoute>}>
-              <Route index element={<DashboardPage />} />
-              <Route path="users" element={<UsersPage />} />
-              <Route path="products" element={<ProductsPage />} />
-              <Route path="categories" element={<CategoriesPage />} />
-              <Route path="brands" element={<BrandsPage />} />
-              <Route path="colors" element={<ColorsPage />} />
-              <Route path="sizes" element={<SizesPage />} />
-              <Route path="rentals" element={<RentalsPage />} />
-              <Route path="transactions" element={<TransactionsPage />} />
-              <Route path="disputes" element={<DisputesPage />} />
-              <Route path="revenue" element={<RevenuePage />} />
-            </Route>
-          </Routes>
-          <CredentialGuard />
+          <NotificationProvider>
+            <Routes>
+              <Route path="/login" element={<PublicRoute><LoginPage /></PublicRoute>} />
+              <Route element={<ProtectedRoute><AdminLayout /></ProtectedRoute>}>
+                <Route index element={<DashboardPage />} />
+                <Route path="users" element={<UsersPage />} />
+                <Route path="products" element={<ProductsPage />} />
+                <Route path="categories" element={<CategoriesPage />} />
+                <Route path="brands" element={<BrandsPage />} />
+                <Route path="colors" element={<ColorsPage />} />
+                <Route path="sizes" element={<SizesPage />} />
+                <Route path="rentals" element={<RentalsPage />} />
+                <Route path="transactions" element={<TransactionsPage />} />
+                <Route path="disputes" element={<DisputesPage />} />
+                <Route path="revenue" element={<RevenuePage />} />
+              </Route>
+            </Routes>
+            <CredentialGuard />
+          </NotificationProvider>
         </AuthProvider>
       </BrowserRouter>
     </ThemeProvider>
