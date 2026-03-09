@@ -1,11 +1,12 @@
 import { useState, useEffect, useCallback } from 'react';
 import {
-  Box, Typography, TextField, InputAdornment, Chip, IconButton,
-  Dialog, DialogTitle, DialogContent, DialogActions, Button,
+  Box, Typography, Chip, IconButton, Button,
+  Dialog, DialogTitle, DialogContent, DialogActions,
 } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
-import { Search, Visibility } from '@mui/icons-material';
+import { Visibility } from '@mui/icons-material';
 import { fetchRentals, fetchRental } from '../api/admin';
+import PageHeader from '../components/PageHeader';
 
 const statusColors = {
   active: 'info', completed: 'success', cancelled: 'default', disputed: 'error', pending: 'warning',
@@ -57,7 +58,7 @@ export default function RentalsPage() {
 
   return (
     <Box>
-      <Typography variant="h4" sx={{ mb: 3 }}>Rentals</Typography>
+      <PageHeader title="Rentals" subtitle="Track and manage rental transactions" />
 
       <Box sx={{ height: 640, bgcolor: 'background.paper', borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
         <DataGrid

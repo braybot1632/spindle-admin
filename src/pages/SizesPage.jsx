@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
-import { Box, Typography, Tabs, Tab, Chip } from '@mui/material';
+import { Box, Tabs, Tab } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
 import { fetchLetterSizes, fetchNumberSizes, fetchWaistSizes, fetchShoeSizes } from '../api/admin';
+import PageHeader from '../components/PageHeader';
 
 const sizeTypes = [
   { label: 'Letter', key: 'letter', fetchFn: fetchLetterSizes },
@@ -32,7 +33,7 @@ export default function SizesPage() {
 
   return (
     <Box>
-      <Typography variant="h4" sx={{ mb: 3 }}>Sizes</Typography>
+      <PageHeader title="Sizes" subtitle="View available size options for products" />
 
       <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 2 }}>
         {sizeTypes.map((t) => <Tab key={t.key} label={t.label} />)}

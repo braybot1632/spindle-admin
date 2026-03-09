@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Box, Typography, Card, CardContent, Grid, ToggleButtonGroup, ToggleButton, Skeleton } from '@mui/material';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { fetchRevenue } from '../api/admin';
+import PageHeader from '../components/PageHeader';
 
 export default function RevenuePage() {
   const [data, setData] = useState(null);
@@ -21,14 +22,17 @@ export default function RevenuePage() {
 
   return (
     <Box>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-        <Typography variant="h4">Revenue</Typography>
-        <ToggleButtonGroup size="small" value={period} exclusive onChange={(_, v) => v && setPeriod(v)}>
-          <ToggleButton value="daily">Daily</ToggleButton>
-          <ToggleButton value="weekly">Weekly</ToggleButton>
-          <ToggleButton value="monthly">Monthly</ToggleButton>
-        </ToggleButtonGroup>
-      </Box>
+      <PageHeader
+        title="Revenue"
+        subtitle="Track marketplace revenue and financial metrics"
+        action={
+          <ToggleButtonGroup size="small" value={period} exclusive onChange={(_, v) => v && setPeriod(v)}>
+            <ToggleButton value="daily">Daily</ToggleButton>
+            <ToggleButton value="weekly">Weekly</ToggleButton>
+            <ToggleButton value="monthly">Monthly</ToggleButton>
+          </ToggleButtonGroup>
+        }
+      />
 
       <Grid container spacing={2.5} sx={{ mb: 3 }}>
         {[

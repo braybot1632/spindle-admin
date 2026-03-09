@@ -6,6 +6,8 @@ import {
 import { DataGrid } from '@mui/x-data-grid';
 import { Search, Block, CheckCircle, Delete, Visibility } from '@mui/icons-material';
 import { fetchUsers, suspendUser, unsuspendUser, deleteUser, fetchUser } from '../api/admin';
+import PageHeader from '../components/PageHeader';
+import { useNotification } from '../components/NotificationProvider';
 
 export default function UsersPage() {
   const [rows, setRows] = useState([]);
@@ -15,6 +17,7 @@ export default function UsersPage() {
   const [rowCount, setRowCount] = useState(0);
   const [detail, setDetail] = useState(null);
   const [detailOpen, setDetailOpen] = useState(false);
+  const { notify } = useNotification();
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -37,19 +40,34 @@ export default function UsersPage() {
 
   const handleSuspend = async (id) => {
     if (!confirm('Suspend this user?')) return;
-    await suspendUser(id, true);
-    load();
+    try {
+      await suspendUser(id, true);
+      notify('User suspended successfully');
+      load();
+    } catch (e) {
+      notify('Failed to suspend user', 'error');
+    }
   };
 
   const handleUnsuspend = async (id) => {
-    await unsuspendUser(id);
-    load();
+    try {
+      await unsuspendUser(id);
+      notify('User unsuspended successfully');
+      load();
+    } catch (e) {
+      notify('Failed to unsuspend user', 'error');
+    }
   };
 
   const handleDelete = async (id) => {
     if (!confirm('Permanently delete this user? This action cannot be undone.')) return;
-    await deleteUser(id);
-    load();
+    try {
+      await deleteUser(id);
+      notify('User deleted successfully');
+      load();
+    } catch (e) {
+      notify('Failed to delete user', 'error');
+    }
   };
 
   const handleViewDetail = async (id) => {
@@ -89,15 +107,18 @@ export default function UsersPage() {
 
   return (
     <Box>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-        <Typography variant="h4">Users</Typography>
-        <TextField
-          size="small" placeholder="Search users..."
-          value={search} onChange={(e) => setSearch(e.target.value)}
-          InputProps={{ startAdornment: <InputAdornment position="start"><Search fontSize="small" /></InputAdornment> }}
-          sx={{ width: 300 }}
-        />
-      </Box>
+      <PageHeader
+        title="Users"
+        subtitle="Manage marketplace users and their accounts"
+        action={
+          <TextField
+            size="small" placeholder="Search users..."
+            value={search} onChange={(e) => setSearch(e.target.value)}
+            InputProps={{ startAdornment: <InputAdornment position="start"><Search fontSize="small" /></InputAdornment> }}
+            sx={{ width: 300 }}
+          />
+        }
+      />
 
       <Box sx={{ height: 640, bgcolor: 'background.paper', borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
         <DataGrid

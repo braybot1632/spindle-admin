@@ -1,10 +1,13 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Box, Typography, Chip, Button, Dialog, DialogTitle, DialogContent, DialogActions, TextField, MenuItem } from '@mui/material';
+import { Box, Typography, Chip, Button, Dialog, DialogTitle, DialogContent, DialogActions, TextField, MenuItem, Stack } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
 import { fetchDisputes, resolveDispute } from '../api/admin';
+import PageHeader from '../components/PageHeader';
+import { useNotification } from '../components/NotificationProvider';
 
 const statusColor = { open: 'warning', resolved: 'success', escalated: 'error' };
 const resolutions = ['refund_buyer', 'side_with_seller', 'partial_refund', 'dismiss'];
+const statusFilters = ['all', 'open', 'resolved', 'escalated'];
 
 export default function DisputesPage() {
   const [rows, setRows] = useState([]);
@@ -14,16 +17,20 @@ export default function DisputesPage() {
   const [resolveDialog, setResolveDialog] = useState(null);
   const [resolution, setResolution] = useState('');
   const [notes, setNotes] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const { notify } = useNotification();
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const { data } = await fetchDisputes({ page: paginationModel.page + 1, per_page: paginationModel.pageSize });
+      const params = { page: paginationModel.page + 1, per_page: paginationModel.pageSize };
+      if (statusFilter !== 'all') params.status = statusFilter;
+      const { data } = await fetchDisputes(params);
       setRows(data.data || []);
       setRowCount(data.meta?.total || 0);
     } catch (e) { console.error(e); }
     finally { setLoading(false); }
-  }, [paginationModel]);
+  }, [paginationModel, statusFilter]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -31,11 +38,14 @@ export default function DisputesPage() {
     if (!resolveDialog || !resolution) return;
     try {
       await resolveDispute(resolveDialog.id, { resolution, admin_notes: notes });
+      notify('Dispute resolved successfully');
       setResolveDialog(null);
       setResolution('');
       setNotes('');
       load();
-    } catch (e) { console.error(e); }
+    } catch (e) {
+      notify('Failed to resolve dispute', 'error');
+    }
   };
 
   const columns = [
@@ -58,7 +68,21 @@ export default function DisputesPage() {
 
   return (
     <Box>
-      <Typography variant="h4" sx={{ mb: 3 }}>Disputes</Typography>
+      <PageHeader title="Disputes" subtitle="Review and resolve marketplace disputes" />
+
+      <Stack direction="row" spacing={1} sx={{ mb: 2 }}>
+        {statusFilters.map((s) => (
+          <Chip
+            key={s}
+            label={s.charAt(0).toUpperCase() + s.slice(1)}
+            variant={statusFilter === s ? 'filled' : 'outlined'}
+            color={statusFilter === s ? (statusColor[s] || 'primary') : 'default'}
+            onClick={() => { setStatusFilter(s); setPaginationModel((p) => ({ ...p, page: 0 })); }}
+            sx={{ cursor: 'pointer' }}
+          />
+        ))}
+      </Stack>
+
       <Box sx={{ height: 640, bgcolor: 'background.paper', borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
         <DataGrid
           rows={rows} columns={columns} loading={loading}
