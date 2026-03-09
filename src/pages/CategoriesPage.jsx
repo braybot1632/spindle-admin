@@ -5,6 +5,7 @@ export default function CategoriesPage() {
   return (
     <CrudPage
       title="Categories"
+      subtitle="Organize products into categories"
       fetchFn={fetchCategories}
       createFn={createCategory}
       updateFn={updateCategory}

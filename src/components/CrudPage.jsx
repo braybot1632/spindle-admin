@@ -5,19 +5,12 @@ import {
 } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
 import { Add, Edit, Delete } from '@mui/icons-material';
+import PageHeader from './PageHeader';
 
 /**
  * Reusable CRUD page for simple entities (categories, brands, colors, etc.)
- * Props:
- *   title: string
- *   fetchFn: () => Promise  — returns { data: { data: [] } }
- *   createFn: (data) => Promise
- *   updateFn: (id, data) => Promise
- *   deleteFn: (id) => Promise
- *   columns: DataGrid column defs (without actions)
- *   fields: [{ name, label, type? }] — form fields for create/edit dialog
  */
-export default function CrudPage({ title, fetchFn, createFn, updateFn, deleteFn, columns: extraColumns = [], fields = [] }) {
+export default function CrudPage({ title, subtitle, fetchFn, createFn, updateFn, deleteFn, columns: extraColumns = [], fields = [] }) {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -81,7 +74,7 @@ export default function CrudPage({ title, fetchFn, createFn, updateFn, deleteFn,
     {
       field: 'actions', headerName: 'Actions', width: 120, sortable: false,
       renderCell: ({ row }) => (
-        <Box>
+        <Box sx={{ display: 'flex', gap: 0.25 }}>
           <IconButton size="small" onClick={() => openEdit(row)}><Edit fontSize="small" /></IconButton>
           <IconButton size="small" color="error" onClick={() => handleDelete(row.id)}><Delete fontSize="small" /></IconButton>
         </Box>
@@ -91,14 +84,13 @@ export default function CrudPage({ title, fetchFn, createFn, updateFn, deleteFn,
 
   return (
     <Box>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-        <Typography variant="h4">{title}</Typography>
+      <PageHeader title={title} subtitle={subtitle}>
         <Button variant="contained" startIcon={<Add />} onClick={openCreate}>
           Add {title.slice(0, -1)}
         </Button>
-      </Box>
+      </PageHeader>
 
-      <Box sx={{ height: 540, bgcolor: 'background.paper', borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
+      <Box sx={{ height: 540, bgcolor: 'background.paper', borderRadius: 3, border: '1px solid', borderColor: 'divider', overflow: 'hidden' }}>
         <DataGrid
           rows={rows} columns={allColumns} loading={loading}
           pageSizeOptions={[10, 25, 50]}

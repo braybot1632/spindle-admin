@@ -1,11 +1,12 @@
 import { useState, useEffect, useCallback } from 'react';
 import {
   Box, Typography, TextField, InputAdornment, Button, Chip, IconButton,
-  Dialog, DialogTitle, DialogContent, DialogActions, Alert,
+  Dialog, DialogTitle, DialogContent, DialogActions, Alert, Grid,
 } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
 import { Search, Block, CheckCircle, Delete, Visibility } from '@mui/icons-material';
 import { fetchUsers, suspendUser, unsuspendUser, deleteUser, fetchUser } from '../api/admin';
+import PageHeader from '../components/PageHeader';
 
 export default function UsersPage() {
   const [rows, setRows] = useState([]);
@@ -74,7 +75,7 @@ export default function UsersPage() {
     {
       field: 'actions', headerName: 'Actions', width: 160, sortable: false,
       renderCell: ({ row }) => (
-        <Box>
+        <Box sx={{ display: 'flex', gap: 0.25 }}>
           <IconButton size="small" onClick={() => handleViewDetail(row.id)} title="View"><Visibility fontSize="small" /></IconButton>
           {row.is_active !== false ? (
             <IconButton size="small" color="warning" onClick={() => handleSuspend(row.id)} title="Suspend"><Block fontSize="small" /></IconButton>
@@ -89,17 +90,16 @@ export default function UsersPage() {
 
   return (
     <Box>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-        <Typography variant="h4">Users</Typography>
+      <PageHeader title="Users" subtitle="Manage user accounts and permissions">
         <TextField
           size="small" placeholder="Search users..."
           value={search} onChange={(e) => setSearch(e.target.value)}
           InputProps={{ startAdornment: <InputAdornment position="start"><Search fontSize="small" /></InputAdornment> }}
-          sx={{ width: 300 }}
+          sx={{ width: 280 }}
         />
-      </Box>
+      </PageHeader>
 
-      <Box sx={{ height: 640, bgcolor: 'background.paper', borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
+      <Box sx={{ height: 640, bgcolor: 'background.paper', borderRadius: 3, border: '1px solid', borderColor: 'divider', overflow: 'hidden' }}>
         <DataGrid
           rows={rows} columns={columns} loading={loading}
           paginationModel={paginationModel} onPaginationModelChange={setPaginationModel}
@@ -115,23 +115,39 @@ export default function UsersPage() {
         <DialogTitle>User Detail</DialogTitle>
         <DialogContent dividers>
           {detail && (
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-              <Typography><strong>Name:</strong> {detail.name}</Typography>
-              <Typography><strong>Email:</strong> {detail.email}</Typography>
-              <Typography><strong>Phone:</strong> {detail.phone_number}</Typography>
-              <Typography><strong>Role:</strong> {detail.role}</Typography>
-              <Typography><strong>City:</strong> {detail.profile?.city || '—'}</Typography>
-              <Typography><strong>Province:</strong> {detail.profile?.province || '—'}</Typography>
+            <Grid container spacing={2} sx={{ pt: 0.5 }}>
+              {[
+                ['Name', detail.name],
+                ['Email', detail.email],
+                ['Phone', detail.phone_number],
+                ['Role', detail.role],
+                ['City', detail.profile?.city || '—'],
+                ['Province', detail.profile?.province || '—'],
+              ].map(([label, value]) => (
+                <Grid item xs={6} key={label}>
+                  <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600, textTransform: 'uppercase', fontSize: 10.5, letterSpacing: '0.05em' }}>{label}</Typography>
+                  <Typography variant="body2" sx={{ fontWeight: 500, mt: 0.25 }}>{value || '—'}</Typography>
+                </Grid>
+              ))}
               {detail.stats && (
                 <>
-                  <Typography variant="h6" sx={{ mt: 1 }}>Stats</Typography>
-                  <Typography><strong>Products:</strong> {detail.stats?.total_products || 0}</Typography>
-                  <Typography><strong>Rentals:</strong> {detail.stats?.total_rentals || 0}</Typography>
-                  <Typography><strong>Revenue:</strong> ${detail.stats?.total_revenue || 0}</Typography>
-                  <Typography><strong>Avg Review:</strong> {detail.stats?.avg_review || '—'}</Typography>
+                  <Grid item xs={12}>
+                    <Typography variant="subtitle2" sx={{ mt: 1, color: 'text.primary', fontWeight: 600 }}>Statistics</Typography>
+                  </Grid>
+                  {[
+                    ['Products', detail.stats?.total_products || 0],
+                    ['Rentals', detail.stats?.total_rentals || 0],
+                    ['Revenue', `$${detail.stats?.total_revenue || 0}`],
+                    ['Avg Review', detail.stats?.avg_review || '—'],
+                  ].map(([label, value]) => (
+                    <Grid item xs={6} key={label}>
+                      <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600, textTransform: 'uppercase', fontSize: 10.5, letterSpacing: '0.05em' }}>{label}</Typography>
+                      <Typography variant="body2" sx={{ fontWeight: 500, mt: 0.25 }}>{value}</Typography>
+                    </Grid>
+                  ))}
                 </>
               )}
-            </Box>
+            </Grid>
           )}
         </DialogContent>
         <DialogActions>

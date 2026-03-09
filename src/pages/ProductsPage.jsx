@@ -6,6 +6,7 @@ import {
 import { DataGrid } from '@mui/x-data-grid';
 import { Search, Flag, CheckCircle, Delete } from '@mui/icons-material';
 import { fetchProducts, flagProduct, approveProduct, removeProduct } from '../api/admin';
+import PageHeader from '../components/PageHeader';
 
 export default function ProductsPage() {
   const [rows, setRows] = useState([]);
@@ -81,7 +82,7 @@ export default function ProductsPage() {
     {
       field: 'actions', headerName: 'Actions', width: 140, sortable: false,
       renderCell: ({ row }) => (
-        <Box>
+        <Box sx={{ display: 'flex', gap: 0.25 }}>
           {row.is_flagged ? (
             <IconButton size="small" color="success" onClick={() => handleApprove(row.id)} title="Approve"><CheckCircle fontSize="small" /></IconButton>
           ) : (
@@ -95,17 +96,16 @@ export default function ProductsPage() {
 
   return (
     <Box>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-        <Typography variant="h4">Products</Typography>
+      <PageHeader title="Products" subtitle="Review and moderate product listings">
         <TextField
           size="small" placeholder="Search products..."
           value={search} onChange={(e) => setSearch(e.target.value)}
           InputProps={{ startAdornment: <InputAdornment position="start"><Search fontSize="small" /></InputAdornment> }}
-          sx={{ width: 300 }}
+          sx={{ width: 280 }}
         />
-      </Box>
+      </PageHeader>
 
-      <Box sx={{ height: 640, bgcolor: 'background.paper', borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
+      <Box sx={{ height: 640, bgcolor: 'background.paper', borderRadius: 3, border: '1px solid', borderColor: 'divider', overflow: 'hidden' }}>
         <DataGrid
           rows={rows} columns={columns} loading={loading}
           paginationModel={paginationModel} onPaginationModelChange={setPaginationModel}

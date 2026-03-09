@@ -5,6 +5,7 @@ export default function BrandsPage() {
   return (
     <CrudPage
       title="Brands"
+      subtitle="Manage marketplace brand listings"
       fetchFn={fetchBrands}
       createFn={createBrand}
       updateFn={updateBrand}
